@@ -1,33 +1,107 @@
-# Promptfoo prompt evaluation
 
-## Quick start
 
-1. Set your API key (if using a cloud provider):
+# 📄 Customer Support AI Evaluation (Promptfoo)
+
+## 🚀 Overview
+
+This project tests a **customer support AI system** using Promptfoo.
+It checks if LLM responses are correct, polite, and useful across different customer scenarios.
+
+---
+
+## ⚙️ Tech Stack
+
+* Promptfoo (LLM evaluation)
+* Groq & Gemini APIs
+* Ollama (local embeddings)
+* PowerShell (setup & env variables)
+
+---
+
+## 📦 Setup
+
+### 1. Install Promptfoo
 
 ```bash
-export OPENAI_API_KEY=sk-...
-# Or for other providers:
-# export ANTHROPIC_API_KEY=sk-ant-...
-# export GOOGLE_API_KEY=...
+npm install -g promptfoo
 ```
 
-2. Edit `promptfooconfig.yaml` to customize prompts, providers, and test cases.
+---
 
-3. Run the evaluation:
+### 2. Setup API Keys (PowerShell)
+
+#### Groq
+
+```powershell
+$env:GROQ_API_KEY="your_key"
+```
+
+#### Google Gemini
+
+```powershell
+$env:GEMINI_API_KEY="your_key"
+```
+
+---
+
+### 3. Install Ollama (Local)
+
+```bash
+winget install Ollama.Ollama
+```
+
+Pull embedding model:
+
+```bash
+ollama pull nomic-embed-text
+```
+
+Start Ollama:
+
+```bash
+ollama serve
+```
+
+---
+
+## 🧪 Run Evaluation
+
+### Run tests
 
 ```bash
 promptfoo eval
 ```
 
-4. View results in your browser:
+### View results
 
 ```bash
 promptfoo view
 ```
 
-## Learn more
+---
 
-- Configuration guide: https://promptfoo.dev/docs/configuration/guide
-- All providers: https://promptfoo.dev/docs/providers
-- Assertions & metrics: https://promptfoo.dev/docs/configuration/expected-outputs
-- Examples: https://github.com/promptfoo/promptfoo/tree/main/examples
+## 🧠 What We Test
+
+* Refund requests
+* Angry customer handling
+* Order tracking
+* Damaged/wrong items
+* Email format validation (regex)
+* Order cancellation
+
+---
+
+## 📊 Assertion Types
+
+* **Regex** → checks formats (like email)
+* **Contains / Not Contains** → keyword checks
+* **Similarity** → semantic matching
+* **LLM Rubric** → AI judge for quality & tone
+
+---
+
+## 🎯 Goal
+
+To evaluate how well AI behaves in **real customer support situations** using automated testing.
+
+---
