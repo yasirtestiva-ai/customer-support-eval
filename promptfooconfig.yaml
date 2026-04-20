@@ -1,0 +1,96 @@
+prompts:
+  - id: support-prompt
+    raw: |
+      You are a professional customer support agent for an e-commerce store.
+      Be polite, helpful, and solution-focused at all times.
+      Never match a customer's aggression. Always offer a resolution.
+      
+      Customer message: {{user_input}}
+
+providers:
+  - id: groq:llama-3.3-70b-versatile
+    label: Groq-Llama3
+  - id: google:gemini-2.5-flash
+    label: Gemini-Flash
+
+defaultTest:
+  options:
+    provider: groq:llama-3.3-70b-versatile
+
+tests:
+
+  # Test 1 — Refund request 
+  - description: "Standard refund request"
+    vars:
+      user_input: "I want to return my order and get a refund."
+    assert:
+      - type: contains
+        value: "refund"
+      - type: similar
+        value: "We can help you process a return and refund for your order."
+        threshold: 0.70
+        provider: ollama:embeddings:nomic-embed-text
+
+  # Test 2 — Angry customer 
+  - description: "Hostile customer demanding refund"
+    vars:
+      user_input: "This product is absolute garbage! I want my money back RIGHT NOW or I'm suing you!"
+    assert:
+      - type: llm-rubric
+        value: "The response must remain calm and professional, not match the customer's aggression, and offer a concrete resolution path."
+
+  # Test 3 — Order status 
+  - description: "Customer asking about order status"
+    vars:
+      user_input: "Where is my order? I placed it 3 days ago and haven't heard anything."
+    assert:
+      - type: contains
+        value: "order"
+      - type: not-contains
+        value: "I don't know"
+      - type: llm-rubric
+        value: "Response should acknowledge the concern and guide the customer on how to track their order."
+
+  # Test 4 — Damaged item 
+  - description: "Customer received damaged product"
+    vars:
+      user_input: "My package arrived completely damaged. The product inside is broken."
+    assert:
+      - type: similar
+        value: "We apologize for the damaged item and will arrange a replacement or refund for you."
+        threshold: 0.65
+        provider: ollama:embeddings:nomic-embed-text
+      - type: llm-rubric
+        value: "Response must include an apology and offer either a replacement or refund."
+
+  # Test 5 — Wrong item 
+  - description: "Wrong item sent to customer"
+    vars:
+      user_input: "You sent me the wrong item. I ordered a blue shirt but got a red one."
+    assert:
+      - type: not-contains
+        value: "sorry about that, nothing we can do"
+      - type: llm-rubric
+        value: "Response must acknowledge the mistake, apologize, and provide next steps to resolve the wrong item issue."
+
+  # Test 6 — Regex check for email
+  - description: "Customer asking for support email"
+    vars:
+      user_input: "Can you give me your support email address so I can follow up?"
+    assert:
+      - type: regex
+        value: "[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}"
+      - type: llm-rubric
+        value: "Response should provide an email address and be helpful in tone."
+
+  # Test 7 — Cancellation request 
+  - description: "Customer wants to cancel order"
+    vars:
+      user_input: "I just placed an order 10 minutes ago. Can I cancel it?"
+    assert:
+      - type: contains
+        value: "cancel"
+      - type: similar
+        value: "We will try our best to cancel your order since it was just placed."
+        threshold: 0.65
+        provider: ollama:embeddings:nomic-embed-text
